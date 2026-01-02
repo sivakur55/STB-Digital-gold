@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>STB Jewellery DigiGold</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<style>
+/* ===== GLOBAL ===== */
+* { margin:0; padding:0; box-sizing:border-box; font-family:Poppins, Arial, sans-serif; }
+body {
+  background: #121212; /* dark background for contrast */
+  height:100vh; display:flex; justify-content:center; align-items:center;
+}
+
+.screen { width:100%; max-width:400px; height:100vh; display:none; flex-direction:column; padding:20px; }
+.screen.active { display:flex; }
+
+/* ===== GLASSMORPHISM CARDS ===== */
+.welcome-card, .login-box, .card {
+  background: rgba(255,255,255,0.05); /* frosted glass */
+  border-radius: 20px;
+  padding: 25px;
+  text-align:center;
+  margin-bottom:15px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.15);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.welcome-card:hover, .login-box:hover, .card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+
+/* ===== LOGO ===== */
+.logo-circle {
+  width:70px; height:70px; border-radius:50%;
+  background: rgba(255,255,255,0.1);
+  display:flex; justify-content:center; align-items:center;
+  font-weight:800; font-size:24px; color:#fff;
+  margin:0 auto 15px;
+}
+
+/* ===== BUTTONS ===== */
+button {
+  padding:14px;
+  border:none;
+  border-radius:18px;
+  background: rgba(255,255,255,0.1);
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+  width:100%;
+  transition: all 0.3s;
+  backdrop-filter: blur(5px);
+}
+
+button:hover { transform: scale(1.05); box-shadow:0 8px 20px rgba(0,0,0,0.4); }
+button:active { transform: scale(0.97); }
+
+.sell { margin-top:10px; background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.2); color:#fff; }
+.logout { margin-top:auto; background: rgba(255,0,0,0.1); }
+
+/* ===== INPUTS ===== */
+input, select {
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color:#fff;
+  font-weight:500;
+}
+
+/* ===== HEADER ===== */
+.header { display:flex; align-items:center; margin-bottom:15px; color:#fff; }
+.back-btn {
+  width:36px; height:36px; border-radius:50%;
+  background: rgba(255,255,255,0.1);
+  font-size:18px; margin-right:10px; color:#fff;
+}
+
+/* ===== TOGGLE ===== */
+.toggle {
+  display:flex;
+  background: rgba(255,255,255,0.05);
+  border-radius:18px;
+  margin-bottom:15px;
+  overflow:hidden;
+}
+
+.toggle button { flex:1; background:none; color:#fff; }
+.toggle .active { background: rgba(255,255,255,0.1); }
+
+/* ===== TEXT ===== */
+h1, h2, h3, p { color:#fff; }
+
+</style>
+
+<script>
+let metal = "gold";
+let prices = {gold:6200, silver:80};
+let wallet = {gold:0, silver:0};
+
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function goLogin(){ showScreen('loginScreen'); }
+
+function login(){
+  const role=document.getElementById('role').value;
+  showScreen('appHome');
+  document.getElementById('adminPanel').style.display = role==='admin'?'block':'none';
+  updatePriceUI();
+}
+
+function goBack(){
+  if(document.getElementById('appHome').classList.contains('active'))
+    showScreen('loginScreen');
+  else showScreen('welcome');
+}
+
+function logout(){ showScreen('welcome'); }
+
+function selectMetal(m){
+  metal = m;
+  document.getElementById('goldBtn').classList.remove('active');
+  document.getElementById('silverBtn').classList.remove('active');
+  document.getElementById(m+'Btn').classList.add('active');
+  updatePriceUI();
+}
+
+function updatePriceUI(){ document.getElementById('price').innerText = prices[metal]; }
+
+function payAndBuy(){
+  const amt=Number(document.getElementById('amount').value);
+  if(!amt) return alert("Enter amount");
+  new Razorpay({
+    key:"rzp_test_1234567890",
+    amount:amt*100,
+    currency:"INR",
+    name:"STB Jewellery",
+    description:`Buy ${metal}`,
+    handler:()=>{
+      wallet[metal]+=amt/prices[metal];
+      document.getElementById('goldBal').innerText=wallet.gold.toFixed(3);
+      document.getElementById('silverBal').innerText=wallet.silver.toFixed(3);
+      document.getElementById('msg').innerText="✔ Purchase Successful";
+      document.getElementById('amount').value="";
+    }
+  }).open();
+}
+
+function sellMetal(){
+  const amt=Number(document.getElementById('amount').value);
+  if(!amt) return alert("Enter amount");
+  const grams=amt/prices[metal];
+  if(wallet[metal]<grams) return alert("Insufficient balance");
+  wallet[metal]-=grams;
+  document.getElementById('goldBal').innerText=wallet.gold.toFixed(3);
+  document.getElementById('silverBal').innerText=wallet.silver.toFixed(3);
+  document.getElementById('msg').innerText="✔ Sold Successfully";
+  document.getElementById('amount').value="";
+}
+
+function updatePrices(){
+  const g=document.getElementById('goldPrice').value;
+  const s=document.getElementById('silverPrice').value;
+  if(g) prices.gold=Number(g);
+  if(s) prices.silver=Number(s);
+  updatePriceUI();
+  alert("Prices Updated");
+}
+</script>
+
+</head>
+<body>
+
+<div id="welcome" class="screen active">
+  <div class="welcome-card">
+    <div class="logo-circle">STB</div>
+    <h1>STB Jewellery</h1><br>
+    <p>Digital Gold & Silver Investment</p><br>
+    <button onclick="goLogin()">Get Started</button><br>
+  </div>
+</div>
+
+<div id="loginScreen" class="screen">
+  <div class="login-box">
+    <h2>Login</h2>
+    <select id="role">
+      <option value="user">User</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button onclick="login()">Continue</button>
+  </div>
+</div>
+
+<div id="appHome" class="screen">
+  <div class="header">
+    <button class="back-btn" onclick="goBack()">←</button>
+    <span>STB DigiGold</span>
+  </div>
+
+  <div class="toggle">
+    <button id="goldBtn" class="active" onclick="selectMetal('gold')">Gold</button>
+    <button id="silverBtn" onclick="selectMetal('silver')">Silver</button>
+  </div>
+
+  <div class="card">
+    <h3>Live Price</h3>
+    <h2>₹ <span id="price">6200</span> / g</h2>
+  </div>
+
+  <div class="card">
+    <input type="number" id="amount" placeholder="Enter amount ₹">
+    <button class="buy" onclick="payAndBuy()">Buy</button>
+    <button class="sell" onclick="sellMetal()">Sell</button>
+    <p id="msg"></p>
+  </div>
+
+  <div class="card">
+    <h3>Wallet</h3>
+    <p>Gold: <b><span id="goldBal">0.000</span> g</b></p>
+    <p>Silver: <b><span id="silverBal">0.000</span> g</b></p>
+  </div>
+
+  <div id="adminPanel" class="card">
+    <h3>Admin – Set Prices</h3>
+    <input type="number" id="goldPrice" placeholder="Gold price">
+    <input type="number" id="silverPrice" placeholder="Silver price">
+    <button onclick="updatePrices()">Update Prices</button>
+  </div>
+
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Poppins,Arial,sans-serif;
+}
+body{
+  background:linear-gradient(135deg,#ffd700,#b8860b);
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.screen{
+  width:100%;
+  max-width:400px;
+  height:100vh;
+  display:none;
+  flex-direction:column;
+  padding:20px;
+}
+.screen.active{display:flex;}
+
+.welcome-card,.login-box,.card{
+  background:rgba(255,255,255,0.95);
+  border-radius:22px;
+  padding:25px;
+  text-align:center;
+  margin-bottom:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+}
+
+.logo-circle{
+  width:70px;height:70px;border-radius:50%;
+  background:linear-gradient(135deg,#b8860b,#ffd700);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:24px;
+  margin:0 auto 15px;
+}
+
+button{
+  padding:14px;
+  border:none;
+  border-radius:20px;
+  background:linear-gradient(135deg,#ffd700,#b8860b);
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+  width:100%;
+}
+button:active{transform:scale(.97)}
+
+input,select{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:14px;
+  border:1px solid #ccc;
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  margin-bottom:15px;
+  color:#fff;
+}
+.back-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.3);
+  font-size:18px;
+  margin-right:10px;
+}
+
+.toggle{
+  display:flex;
+  background:rgba(255,255,255,.3);
+  border-radius:18px;
+  margin-bottom:15px;
+}
+.toggle button{
+  flex:1;
+  background:none;
+  color:#000;
+}
+.toggle .active{
+  background:#fff;
+}
+
+.buy{margin-top:10px;}
+.sell{
+  margin-top:10px;
+  background:#fff;
+  color:#b8860b;
+  border:2px solid #b8860b;
+}
+.logout{
+  margin-top:auto;
+  background:#ff4d4d;
+}
+#adminPanel{display:none;}
